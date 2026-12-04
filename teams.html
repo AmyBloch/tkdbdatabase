@@ -121,6 +121,44 @@
         }
 
 
+        .team-selector-tutorial {
+            max-width: 900px;
+            margin: -18px auto 24px;
+            padding: 10px 14px;
+            border: 1px solid rgba(174, 126, 220, 0.22);
+            border-radius: 8px;
+            background: rgba(24, 14, 35, 0.42);
+            color: rgba(238, 228, 246, 0.78);
+            font-size: 0.84rem;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .team-selector-tutorial p { margin: 3px 0; }
+        .team-selector-tutorial strong { color: rgba(246, 237, 255, 0.96); }
+
+        .recommendation-tutorial {
+            grid-column: 1 / -1;
+            margin: 0 0 2px;
+            padding: 7px 12px;
+            border: 1px solid rgba(174, 126, 220, 0.22);
+            border-radius: 8px;
+            background: rgba(24, 14, 35, 0.42);
+            color: rgba(238, 228, 246, 0.78);
+            font-size: 0.82rem;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .team-selector-tutorial {
+                margin: -18px 0 20px;
+                padding: 9px 11px;
+                font-size: 0.8rem;
+            }
+        }
+
+
 
         /*
 
@@ -1510,6 +1548,427 @@
     .manual-team-planner .planner-kit .card-kit-ability-description { font-size: .62rem !important; line-height: 1.2 !important; }
 }
 
+
+        /* Collapsible planner and expandable recommendation kits */
+        .planner-toggle { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:0 2px; margin:0 0 14px; border:0; background:transparent; color:inherit; cursor:pointer; text-align:left; }
+        .planner-toggle .planner-heading { margin:0; text-align:left; }
+        .planner-toggle-arrow { flex:0 0 auto; transition:transform .2s ease; }
+        .manual-team-planner.is-collapsed .planner-toggle-arrow { transform:rotate(-90deg); }
+        .manual-team-planner.is-collapsed .planner-content { display:none; }
+        .recommendation-entry { border-bottom:1px solid rgba(255,255,255,.06); }
+        .recommendation-entry:last-child { border-bottom:0; }
+        .recommendation-card { width:100%; border:0; border-bottom:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+        .recommendation-card:hover { background:rgba(140,90,200,.14); }
+        .recommendation-card:focus-visible, .planner-toggle:focus-visible { outline:2px solid rgba(210,160,255,.9); outline-offset:2px; }
+        .recommendation-arrow { margin-left:auto; flex:0 0 auto; transition:transform .2s ease; }
+        .recommendation-entry.open .recommendation-arrow { transform:rotate(180deg); }
+        .recommendation-details { display:none; padding:8px 7px 12px; background:rgba(18,11,26,.72); }
+        .recommendation-entry.open .recommendation-details { display:block; }
+        .recommendation-details.card-kit-info { margin:0; }
+        .recommendation-details .card-kit-title { text-align:left; }
+        @media(max-width:650px) { .planner-toggle .planner-heading { font-size:1.25rem; } .recommendation-details { padding:7px 5px 10px; } }
+
+
+/* ===== Readable dropdowns and card-kit layout ===== */
+.manual-team-planner {
+    width: 100%;
+    margin: 0 auto 42px;
+    padding: 0;
+    overflow: hidden;
+}
+.manual-team-planner > .planner-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 66px;
+    margin: 0;
+    padding: 18px 22px;
+    list-style: none;
+    cursor: pointer;
+    border: 0;
+    background: rgba(120,70,180,.12);
+    color: inherit;
+    text-align: left;
+}
+.manual-team-planner > .planner-toggle::-webkit-details-marker { display: none; }
+.manual-team-planner > .planner-toggle::marker { content: ""; }
+.manual-team-planner .planner-heading {
+    margin: 0;
+    font-size: 1.45rem;
+    line-height: 1.3;
+    letter-spacing: .06em;
+}
+.manual-team-planner .planner-toggle-arrow {
+    flex: 0 0 auto;
+    font-size: 1rem;
+    transition: transform .2s ease;
+}
+.manual-team-planner:not([open]) .planner-toggle-arrow { transform: rotate(-90deg); }
+.manual-team-planner[open] .planner-content { display: block; }
+.manual-team-planner .planner-content { padding: 22px; }
+.planner-main-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+.planner-slot { min-width: 0; }
+.planner-slot-title { font-size: .9rem; line-height: 1.35; padding: 12px; }
+.planner-select-wrap { padding: 12px 12px 0; }
+.planner-select { min-height: 42px; height: auto; padding: 9px 10px; font-size: .9rem; }
+.planner-kit { padding: 12px; }
+.planner-kit .card-kit-info { margin: 0; width: 100%; }
+.planner-kit .card-kit-title { padding: 12px 14px; font-size: .88rem; }
+.planner-kit .card-kit-stats { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; padding: 12px; }
+.planner-kit .card-kit-stat { padding: 10px 8px; }
+.planner-kit .card-kit-stat-label { font-size: .68rem; margin-bottom: 5px; }
+.planner-kit .card-kit-stat-value { font-size: .88rem; line-height: 1.4; }
+.manual-team-planner .planner-kit .card-kit-abilities {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    column-count: initial !important;
+    column-gap: 10px !important;
+    gap: 10px !important;
+    padding: 0 12px 12px !important;
+}
+.manual-team-planner .planner-kit .card-kit-ability {
+    display: block !important;
+    width: auto !important;
+    margin: 0 !important;
+    padding: 11px !important;
+    min-width: 0;
+    break-inside: auto !important;
+}
+.manual-team-planner .planner-kit .card-kit-ability-name { font-size: .86rem !important; line-height: 1.35 !important; margin: 0 0 7px !important; }
+.manual-team-planner .planner-kit .card-kit-ability-description { font-size: .8rem !important; line-height: 1.5 !important; overflow-wrap: anywhere; }
+.planner-empty { padding: 18px 10px; font-size: .86rem; line-height: 1.5; }
+
+/* Recommended cards are full-width buttons; expanded kits get comfortable spacing. */
+.recommendation-entry { min-width: 0; }
+.recommendation-card {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 46px;
+    gap: 10px;
+    padding: 11px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: .88rem;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+}
+.recommendation-card:hover { background: rgba(140,90,200,.14); }
+.recommendation-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.recommendation-arrow { margin-left: auto; flex: 0 0 auto; transition: transform .2s ease; }
+.recommendation-entry.open .recommendation-arrow { transform: rotate(180deg); }
+.recommendation-details {
+    display: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 14px;
+    background: rgba(18,11,26,.72);
+}
+.recommendation-entry.open .recommendation-details { display: block; }
+.recommendation-details.card-kit-info { margin: 0; border-radius: 0 0 8px 8px; }
+.recommendation-details .card-kit-title { padding: 12px 14px; font-size: .9rem; }
+.recommendation-details .card-kit-stats {
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 10px;
+    padding: 14px;
+}
+.recommendation-details .card-kit-stat { padding: 10px 8px; }
+.recommendation-details .card-kit-stat-label { font-size: .68rem; }
+.recommendation-details .card-kit-stat-value { font-size: .9rem; line-height: 1.4; }
+.recommendation-details .card-kit-abilities {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    padding: 0 14px 14px;
+}
+.recommendation-details .card-kit-ability { padding: 13px 4px; }
+.recommendation-details .card-kit-ability-name { font-size: .9rem; margin-bottom: 6px; }
+.recommendation-details .card-kit-ability-description { font-size: .84rem; line-height: 1.55; overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+    .manual-team-planner .planner-content { padding: 16px; }
+    .planner-main-grid { grid-template-columns: 1fr; gap: 14px; }
+    .manual-team-planner .planner-kit .card-kit-abilities { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 650px) {
+    .manual-team-planner { margin-bottom: 30px; }
+    .manual-team-planner > .planner-toggle { min-height: 58px; padding: 15px 16px; }
+    .manual-team-planner .planner-heading { font-size: 1.2rem; }
+    .manual-team-planner .planner-content { padding: 12px; }
+    .planner-main-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .planner-kit { padding: 10px; }
+    .manual-team-planner .planner-kit .card-kit-abilities { grid-template-columns: 1fr !important; }
+    .planner-kit .card-kit-ability-description { font-size: .82rem !important; line-height: 1.5 !important; }
+    .recommendation-details { padding: 10px; }
+    .recommendation-details .card-kit-stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 10px; }
+    .recommendation-details .card-kit-abilities { padding: 0 10px 10px; }
+    .recommendation-details .card-kit-ability { padding: 11px 2px; }
+    .recommendation-details .card-kit-ability-description { font-size: .82rem; line-height: 1.5; }
+}
+
+
+
+/* Recommended card kits use a modal shell with the same kit layout as characters.html. */
+.kit-modal { display:none; position:fixed; inset:0; z-index:10000; align-items:center; justify-content:center; padding:24px; }
+.kit-modal.is-open { display:flex; }
+.kit-modal-backdrop { position:absolute; inset:0; background:rgba(5,3,10,.82); backdrop-filter:blur(3px); }
+.kit-modal-dialog { position:relative; z-index:1; width:min(820px, 100%); max-height:min(88vh, 900px); display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(180,120,255,.48); border-radius:12px; background:#171021; box-shadow:0 18px 65px rgba(0,0,0,.6); }
+.kit-modal-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; border-bottom:1px solid rgba(180,120,255,.25); background:rgba(120,70,180,.15); }
+.kit-modal-card-name { margin:0; color:#f2eafa; font-size:1.15rem; line-height:1.35; font-weight:700; overflow-wrap:anywhere; }
+.kit-modal-close { flex:0 0 38px; width:38px; height:38px; border:1px solid rgba(210,170,255,.35); border-radius:7px; background:rgba(120,70,180,.2); color:#fff; font-size:1.7rem; line-height:1; cursor:pointer; }
+.kit-modal-close:hover { background:rgba(150,95,210,.38); }
+.kit-modal-content { margin:0; padding:0; overflow-y:auto; background:rgba(12,8,18,.96); text-align:left; scrollbar-width:thin; scrollbar-color:#9460cf #21152e; }
+.kit-modal-content .card-details { display:block; margin:0; padding:20px; border:0; border-radius:0; background:transparent; }
+.kit-modal-content .card-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:0 0 18px; }
+.kit-modal-content .card-stat { min-width:0; padding:12px 10px; border-radius:5px; background:rgba(40,24,53,.55); border:1px solid rgba(150,100,190,.2); text-align:center; }
+.kit-modal-content .card-stat-label { display:block; margin-bottom:6px; color:#b19cbe; font-size:.7rem; text-transform:uppercase; letter-spacing:1px; }
+.kit-modal-content .card-stat-value { min-height:22px; color:#e1d8e8; font-size:.95rem; display:flex; align-items:center; justify-content:center; text-align:center; overflow-wrap:anywhere; }
+.kit-modal-content .element-icon { width:22px; height:22px; object-fit:contain; display:block; }
+.kit-modal-content .card-passive { margin:0 0 16px; padding:0 0 16px; border-bottom:1px solid rgba(150,100,190,.22); }
+.kit-modal-content .detail-label { display:block; margin-bottom:7px; color:#c9acd9; font-size:.76rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+.kit-modal-content .detail-value { color:#d7cfdf; font-size:.9rem; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere; }
+.kit-modal-content .skill { padding:15px 0; border-bottom:1px solid rgba(150,100,190,.17); }
+.kit-modal-content .skill:last-child { border-bottom:0; }
+.kit-modal-content .skill-name { margin-bottom:7px; color:#e1c9ef; font-size:.95rem; line-height:1.4; font-weight:700; }
+.kit-modal-content .skill-description { color:#c9bfD2; font-size:.88rem; line-height:1.65; white-space:pre-line; overflow-wrap:anywhere; }
+.kit-modal-content .ultimate { margin-top:8px; padding-top:16px; border-top:1px solid rgba(170,110,220,.35); }
+.kit-modal-content .card-empty { color:#95869f; font-size:.9rem; }
+.kit-modal-open { overflow:hidden; }
+@media(max-width:600px) {
+    .kit-modal { padding:10px; }
+    .kit-modal-dialog { max-height:92vh; border-radius:9px; }
+    .kit-modal-header { padding:12px 14px; }
+    .kit-modal-card-name { font-size:1rem; }
+    .kit-modal-content .card-details { padding:14px; }
+    .kit-modal-content .card-stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-bottom:14px; }
+    .kit-modal-content .card-stat { padding:10px 7px; }
+    .kit-modal-content .detail-value { font-size:.86rem; line-height:1.55; }
+    .kit-modal-content .skill { padding:13px 0; }
+    .kit-modal-content .skill-description { font-size:.84rem; line-height:1.6; }
+}
+
+
+/* Selected card kit: match the character-page kit styling, with three
+   ability panels per row on desktop instead of stacking every ability. */
+#selectedCardKitInfo.card-kit-info .card-kit-abilities {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+    padding: 0 14px 14px;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability {
+    min-width: 0;
+    height: auto;
+    padding: 13px 14px;
+    border: 1px solid rgba(150, 100, 190, 0.22);
+    border-radius: 6px;
+    background: rgba(18, 11, 26, 0.72);
+    overflow-wrap: anywhere;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability-name {
+    margin: 0 0 7px;
+    color: #e1c9ef;
+    font-size: .9rem;
+    line-height: 1.4;
+    font-weight: 700;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability-description {
+    color: #c9bfd2;
+    font-size: .84rem;
+    line-height: 1.55;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 900px) {
+    #selectedCardKitInfo.card-kit-info .card-kit-abilities {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    #selectedCardKitInfo.card-kit-info .card-kit-abilities {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+        padding: 0 10px 10px;
+    }
+    #selectedCardKitInfo.card-kit-info .card-kit-ability {
+        padding: 12px;
+    }
+    #selectedCardKitInfo.card-kit-info .card-kit-ability-description {
+        font-size: .82rem;
+        line-height: 1.5;
+    }
+}
+
+
+
+/* Selected-card layout: kit inline on the left; notes and guide stacked on the right. */
+.selected-card-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-top: 20px;
+    text-align: left;
+}
+.selected-card-kit-column { min-width: 0; }
+.selected-card-kit-column > #selectedCardKitInfo.card-kit-info { margin: 0; width: 100%; }
+.selected-card-layout .selected-card-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 14px;
+    margin: 0;
+}
+.selected-card-layout .selected-detail-box { width: 100%; }
+.selected-card-layout #selectedCardKitInfo.card-kit-info .card-kit-abilities {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+    .selected-card-layout { grid-template-columns: minmax(0, 1.5fr) minmax(220px, 1fr); gap: 12px; }
+    .selected-card-layout #selectedCardKitInfo.card-kit-info .card-kit-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .selected-card-layout { grid-template-columns: 1fr; }
+    .selected-card-layout #selectedCardKitInfo.card-kit-info .card-kit-abilities { grid-template-columns: 1fr; }
+}
+
+/* Compact selected-card display: let every ability panel hug its content. */
+#selectedCard { padding: 16px; }
+#selectedCard .selected-card-name { margin-top: 8px; }
+#selectedCard .selected-card-layout { margin-top: 12px; gap: 12px; }
+#selectedCardKitInfo.card-kit-info { margin-top: 0; }
+#selectedCardKitInfo.card-kit-info .card-kit-title { padding: 8px 10px; }
+#selectedCardKitInfo.card-kit-info .card-kit-stats {
+    padding: 9px 10px;
+    gap: 7px;
+    margin-bottom: 0;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-stat { padding: 7px 6px; }
+#selectedCardKitInfo.card-kit-info .card-kit-abilities {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    grid-auto-rows: min-content !important;
+    align-items: start !important;
+    align-content: start !important;
+    gap: 8px !important;
+    padding: 0 10px 10px !important;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability {
+    display: block !important;
+    align-self: start !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 9px 10px !important;
+    margin: 0 !important;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability-name {
+    margin: 0 0 5px !important;
+    line-height: 1.3 !important;
+    font-size: .86rem !important;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability-description {
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    font-size: .78rem !important;
+    line-height: 1.4 !important;
+}
+#selectedCard .selected-card-details { gap: 10px; }
+#selectedCard .selected-detail-title { padding: 9px 11px; }
+#selectedCard .selected-detail-content { padding: 10px 12px; line-height: 1.4; }
+@media (max-width: 900px) {
+    #selectedCard { padding: 13px; }
+    #selectedCardKitInfo.card-kit-info .card-kit-abilities { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (max-width: 700px) {
+    #selectedCardKitInfo.card-kit-info .card-kit-abilities { grid-template-columns: 1fr !important; }
+}
+
+
+
+
+/* Extra-compact spacing for the selected card's passive and skill panels. */
+#selectedCardKitInfo.card-kit-info .card-kit-abilities {
+    gap: 5px !important;
+    padding: 0 7px 7px !important;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability {
+    padding: 6px 7px !important;
+    border-radius: 5px;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability-name {
+    margin: 0 0 3px !important;
+    line-height: 1.2 !important;
+}
+#selectedCardKitInfo.card-kit-info .card-kit-ability-description {
+    line-height: 1.28 !important;
+}
+@media (max-width: 600px) {
+    #selectedCardKitInfo.card-kit-info .card-kit-abilities {
+        gap: 4px !important;
+        padding: 0 5px 5px !important;
+    }
+    #selectedCardKitInfo.card-kit-info .card-kit-ability {
+        padding: 6px 7px !important;
+    }
+}
+
+/* Ultra-compact passive and skill panels: roughly one-third of prior spacing. */
+.manual-team-planner .planner-kit .card-kit-abilities {
+    column-gap: 2px !important;
+    padding: 0 2px 2px !important;
+}
+.manual-team-planner .planner-kit .card-kit-ability {
+    padding: 2px !important;
+    margin: 0 0 2px !important;
+}
+.manual-team-planner .planner-kit .card-kit-ability-name {
+    margin: 0 0 1px !important;
+    line-height: 1.1 !important;
+}
+.manual-team-planner .planner-kit .card-kit-ability-description {
+    margin: 0 !important;
+    line-height: 1.1 !important;
+}
+@media (max-width: 700px) {
+    .manual-team-planner .planner-kit .card-kit-abilities { column-gap: 2px !important; }
+    .manual-team-planner .planner-kit .card-kit-ability { padding: 2px !important; margin-bottom: 2px !important; }
+}
+
+
+/* Team Planner heading: match page typography and center the label */
+.manual-team-planner > .planner-toggle {
+    position: relative;
+    justify-content: center;
+    text-align: center;
+}
+.manual-team-planner .planner-heading {
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: inherit;
+    letter-spacing: normal;
+    line-height: 1.3;
+    text-align: center;
+}
+.manual-team-planner .planner-toggle-arrow {
+    position: absolute;
+    right: 22px;
+}
+@media (max-width: 600px) {
+    .manual-team-planner .planner-toggle-arrow { right: 16px; }
+}
 </style>
 
 
@@ -1588,8 +2047,12 @@
         <!-- =====================================================
              MANUAL TEAM PLANNER
         ====================================================== -->
-        <section class="manual-team-planner" aria-labelledby="plannerHeading">
-            <h2 id="plannerHeading" class="planner-heading">TEAM PLANNER</h2>
+        <details class="manual-team-planner" aria-labelledby="plannerHeading">
+            <summary class="planner-toggle">
+                <span id="plannerHeading" class="planner-heading">TEAM PLANNER</span>
+                <span class="planner-toggle-arrow" aria-hidden="true">▼</span>
+            </summary>
+            <div class="planner-content">
             <div class="planner-main-grid">
                 <article class="planner-slot">
                     <div class="planner-slot-title">MAIN</div>
@@ -1643,7 +2106,8 @@
                 </div>
             </div>
             <div class="planner-actions"><button type="button" class="planner-clear" id="clearTeamPlanner">Clear team</button></div>
-        </section>
+            </div>
+        </details>
 
         <header class="teams-header">
 
@@ -1710,6 +2174,11 @@
 
 
         </section>
+
+        <div class="team-selector-tutorial" role="note" aria-label="Card selection and MR ranking information">
+            <p>Select a card to see its notes and recommendations for cards that work well with it.</p>
+            <p><strong>MR</strong> stands for <strong>Main Ranking</strong>. It ranks how good a card is as a main; it does not account for other roles such as sweeper support or revenge. A card can still be good in those roles without being a good main.</p>
+        </div>
 
 
 
@@ -1785,59 +2254,14 @@
 
             </div>
 
-
-
-
-
-            <!-- =================================================
-
-                 CARD KIT
-
-            ================================================== -->
-
-
-
-            <div class="card-kit-info">
-
-
-
-                <div class="card-kit-title">
-
-                    DETAILS
-
+            <!-- SELECTED CARD CONTENT: KIT LEFT, NOTES RIGHT -->
+            <div class="selected-card-layout">
+                <div class="selected-card-kit-column">
+                    <div id="selectedCardKitInfo" class="card-kit-empty">
+                        Select a card above.
+                    </div>
                 </div>
-
-
-
-                <div
-
-                    id="selectedCardKitInfo"
-
-                    class="card-kit-empty"
-
-                >
-
-                    Select a card above.
-
-                </div>
-
-
-
-            </div>
-
-
-
-
-
-            <!-- =================================================
-
-                 NOTES + TEAM GUIDE
-
-            ================================================== -->
-
-
-
-            <div class="selected-card-details">
+                <div class="selected-card-details">
 
 
 
@@ -1907,6 +2331,8 @@
 
 
 
+                    </div>
+
         </section>
 
 
@@ -1928,6 +2354,10 @@
             class="recommendation-grid"
 
         >
+
+            <div class="recommendation-tutorial" role="note">
+                You can click any recommended card to see its kit and ranking.
+            </div>
 
 
 
@@ -5188,224 +5618,134 @@
 
 
 
-        function renderRecommendationList(
-
-            elementId,
-
-            results
-
-        ) {
-
-
-
-            const container =
-
-                document.getElementById(
-
-                    elementId
-
-                );
-
-
-
-
-
-            if (
-
-                results &&
-
-                results.message
-
-            ) {
-
-
-
-                container.innerHTML = `
-
-
-
-                    <div class="recommendation-empty">
-
-
-
-                        ${escapeHTML(
-
-                            results.message
-
-                        )}
-
-
-
-                    </div>
-
-
-
-                `;
-
-
-
-                return;
-
-
-
+        // A single accessible modal is reused for every recommended card.
+        // Render the recommendation kit using the same structure as characters.html.
+        function createRecommendationCardDetails(card) {
+            if (!card) {
+                return '<div class="card-details"><div class="card-empty">Card information not found.</div></div>';
             }
 
+            const elementName = String(card.element || "").trim();
+            const elementImage = getElementImage(card);
+            const elementMarkup = elementImage
+                ? `<img src="${elementImage}" class="element-icon" alt="${escapeHTML(elementName)}">`
+                : escapeHTML(elementName || "—");
 
+            let html = '<div class="card-details"><div class="card-stats">';
 
+            const stats = [
+                ["ATK", card.atkType ?? card.atk],
+                ["SPD", card.speed],
+                ["MR", card.mr]
+            ];
 
+            stats.forEach(([label, value]) => {
+                html += `<div class="card-stat"><span class="card-stat-label">${label}</span><span class="card-stat-value">${escapeHTML(value ?? "—")}</span></div>`;
+            });
 
-            if (
+            html += `<div class="card-stat"><span class="card-stat-label">EL</span><span class="card-stat-value">${elementMarkup}</span></div>`;
+            html += '</div>';
 
-                !results ||
-
-                !results.length
-
-            ) {
-
-
-
-                container.innerHTML = `
-
-
-
-                    <div class="recommendation-empty">
-
-
-
-                        No good matches
-
-
-
-                    </div>
-
-
-
-                `;
-
-
-
-                return;
-
-
-
+            if (card.passive) {
+                html += `<div class="card-passive"><span class="detail-label">Passive</span><div class="detail-value">${escapeHTML(card.passive)}</div></div>`;
             }
 
-
-
-
-
-            container.innerHTML =
-
-
-
-                results
-
-
-
-                    .map(card => {
-
-
-
-                        const image =
-
-                            getElementImage(
-
-                                card
-
-                            );
-
-
-
-
-
-                        return `
-
-
-
-                            <div
-
-                                class="recommendation-card"
-
-                            >
-
-
-
-                                ${
-
-                                    image
-
-
-
-                                        ? `
-
-
-
-                                        <img
-
-                                            class="recommendation-element"
-
-                                            src="${image}"
-
-                                            alt=""
-
-                                        >
-
-
-
-                                        `
-
-
-
-                                        : ""
-
-                                }
-
-
-
-
-
-                                <div
-
-                                    class="recommendation-name"
-
-                                >
-
-
-
-                                    ${escapeHTML(
-
-                                        card.name
-
-                                    )}
-
-
-
-                                </div>
-
-
-
-
-
-                            </div>
-
-
-
-                        `;
-
-
-
-                    })
-
-
-
-                    .join("");
-
-
-
+            if (Array.isArray(card.skills)) {
+                card.skills.forEach(skill => {
+                    if (!skill || (!skill.name && !skill.description)) return;
+                    html += `<div class="skill"><div class="skill-name">${escapeHTML(skill.name || "")}</div><div class="skill-description">${escapeHTML(skill.description || "")}</div></div>`;
+                });
+            }
+
+            if (card.ultimate && (card.ultimate.name || card.ultimate.description)) {
+                html += `<div class="skill ultimate"><div class="skill-name">${escapeHTML(card.ultimate.name || "")}</div><div class="skill-description">${escapeHTML(card.ultimate.description || "")}</div></div>`;
+            }
+
+            html += '</div>';
+            return html;
         }
 
+        function ensureRecommendationKitModal() {
+            let modal = document.getElementById("recommendationKitModal");
+            if (modal) return modal;
 
+            modal = document.createElement("div");
+            modal.id = "recommendationKitModal";
+            modal.className = "kit-modal";
+            modal.setAttribute("aria-hidden", "true");
+            modal.innerHTML = `
+                <div class="kit-modal-backdrop" data-close-kit-modal></div>
+                <section class="kit-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="kitModalTitle" tabindex="-1">
+                    <header class="kit-modal-header">
+                        <h2 id="kitModalTitle" class="kit-modal-card-name">CARD KIT</h2>
+                        <button type="button" class="kit-modal-close" aria-label="Close card kit" data-close-kit-modal>×</button>
+                    </header>
+                    <div id="recommendationKitModalContent" class="kit-modal-content"></div>
+                </section>`;
+            document.body.appendChild(modal);
 
+            modal.addEventListener("click", event => {
+                if (event.target.closest("[data-close-kit-modal]")) closeRecommendationKitModal();
+            });
+            return modal;
+        }
+
+        function closeRecommendationKitModal() {
+            const modal = document.getElementById("recommendationKitModal");
+            if (!modal) return;
+            modal.classList.remove("is-open");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("kit-modal-open");
+        }
+
+        function openRecommendationKitModal(card) {
+            const modal = ensureRecommendationKitModal();
+            const title = modal.querySelector("#kitModalTitle");
+            const content = modal.querySelector("#recommendationKitModalContent");
+            title.textContent = card && card.name ? card.name : "CARD KIT";
+            content.innerHTML = createRecommendationCardDetails(card);
+            modal.classList.add("is-open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("kit-modal-open");
+            modal.querySelector(".kit-modal-close").focus();
+        }
+
+        document.addEventListener("keydown", event => {
+            if (event.key === "Escape") closeRecommendationKitModal();
+        });
+
+        function renderRecommendationList(elementId, results) {
+            const container = document.getElementById(elementId);
+            if (!container) return;
+
+            if (results && results.message) {
+                container.innerHTML = `<div class="recommendation-empty">${escapeHTML(results.message)}</div>`;
+                return;
+            }
+            if (!results || !results.length) {
+                container.innerHTML = '<div class="recommendation-empty">No good matches</div>';
+                return;
+            }
+
+            container.innerHTML = results.map(card => {
+                const image = getElementImage(card);
+                return `
+                    <div class="recommendation-entry">
+                        <button type="button" class="recommendation-card" aria-label="View full kit for ${escapeHTML(card.name)}">
+                            ${image ? `<img class="recommendation-element" src="${image}" alt="">` : ""}
+                            <span class="recommendation-name">${escapeHTML(card.name)}</span>
+                            <span class="recommendation-arrow" aria-hidden="true">↗</span>
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            container.querySelectorAll(".recommendation-entry").forEach((entry, index) => {
+                entry.querySelector(".recommendation-card").addEventListener("click", () => {
+                    openRecommendationKitModal(results[index]);
+                });
+            });
+        }
 
 
         /* =========================================================
