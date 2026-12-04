@@ -271,6 +271,33 @@ body {
 
 
 /* =========================================================
+   CHARACTER SEARCH
+========================================================= */
+
+.character-search {
+    width: min(320px, 100%);
+    min-height: 38px;
+    box-sizing: border-box;
+    padding: 8px 12px;
+    border: 1px solid rgba(133, 86, 161, 0.4);
+    border-radius: 7px;
+    outline: none;
+    background: rgba(10, 7, 14, 0.85);
+    color: #ddd1e3;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.character-search::placeholder {
+    color: #796d80;
+}
+
+.character-search:focus {
+    border-color: rgba(173, 115, 202, 0.7);
+}
+
+
+/* =========================================================
    DATE FILTER
 ========================================================= */
 
@@ -1096,6 +1123,14 @@ body {
 
     <div class="database-controls">
 
+        <input
+            id="characterSearch"
+            class="character-search"
+            type="search"
+            placeholder="Search by card name, character, or house..."
+            aria-label="Filter banners by card name, character name, or house"
+            autocomplete="off"
+        >
 
         <div class="date-filter">
 
@@ -1203,127 +1238,152 @@ const CHARACTER_DEFINITIONS = [
 
     {
         key: "Jo",
-        name: "Jo Kongoza"
+        name: "Jo Kongoza",
+        house: "Dionysia"
     },
 
     {
         key: "Mio",
-        name: "Mio Susuhara"
+        name: "Mio Susuhara",
+        house: "Dionysia"
     },
 
     {
         key: "Elias",
-        name: "Elias Pratt"
+        name: "Elias Pratt",
+        house: "Dionysia"
     },
 
     {
         key: "Shion",
-        name: "Shion Genkai"
+        name: "Shion Genkai",
+        house: "Dionysia"
     },
 
     {
         key: "Jin",
-        name: "Jin Kamurai"
+        name: "Jin Kamurai",
+        house: "Frostheim"
     },
 
     {
         key: "Tohma",
-        name: "Tohma Ishibashi"
+        name: "Tohma Ishibashi",
+        house: "Frostheim"
     },
 
     {
         key: "Luca",
-        name: "Lucas Errant"
+        name: "Lucas Errant",
+        house: "Frostheim"
     },
 
     {
         key: "Kaito",
-        name: "Kaito Fuji"
+        name: "Kaito Fuji",
+        house: "Frostheim"
     },
 
     {
         key: "Taiga",
-        name: "Taiga Hoshibami"
+        name: "Taiga Hoshibami",
+        house: "Sinostra"
     },
 
     {
         key: "Ritsu",
-        name: "Ritsu Shinjo"
+        name: "Ritsu Shinjo",
+        house: "Sinostra"
     },
 
     {
         key: "Romeo",
-        name: "Romeo Lucci"
+        name: "Romeo Lucci",
+        house: "Sinostra"
     },
 
     {
         key: "Ed",
-        name: "Edward Hart"
+        name: "Edward Hart",
+        house: "Obscuary"
     },
 
     {
         key: "Lyca",
-        name: "Lyca Colt"
+        name: "Lyca Colt",
+        house: "Obscuary"
     },
 
     {
         key: "Rui",
-        name: "Rui Mizuki"
+        name: "Rui Mizuki",
+        house: "Obscuary"
     },
 
     {
         key: "Haru",
-        name: "Haru Sagara"
+        name: "Haru Sagara",
+        house: "Jabberwock"
     },
 
     {
         key: "Towa",
-        name: "Towa Otonashi"
+        name: "Towa Otonashi",
+        house: "Jabberwock"
     },
 
     {
         key: "Ren",
-        name: "Ren Shiranami"
+        name: "Ren Shiranami",
+        house: "Jabberwock"
     },
 
     {
         key: "Yuri",
-        name: "Yuri Isami"
+        name: "Yuri Isami",
+        house: "Mortkranken"
     },
 
     {
         key: "Jiro",
-        name: "Jiro Kirisaki"
+        name: "Jiro Kirisaki",
+        house: "Mortkranken"
     },
 
     {
         key: "Haku",
-        name: "Haku Kusanagi"
+        name: "Haku Kusanagi",
+        house: "Hotarubi"
     },
 
     {
         key: "Subaru",
-        name: "Subaru Kagami"
+        name: "Subaru Kagami",
+        house: "Hotarubi"
     },
 
     {
         key: "Zenji",
-        name: "Zenji Kotodama"
+        name: "Zenji Kotodama",
+        house: "Hotarubi"
     },
 
     {
         key: "Alan",
-        name: "Alan Mido"
+        name: "Alan Mido",
+        house: "Vagastrom"
     },
 
     {
         key: "Sho",
-        name: "Shohei Haizono"
+        name: "Shohei Haizono",
+        house: "Vagastrom"
     },
 
     {
         key: "Leo",
-        name: "Leo Kurosagi"
+        name: "Leo Kurosagi",
+        house: "Vagastrom"
     }
 
 ];
@@ -1873,6 +1933,48 @@ function buildBannerHistory() {
 
 
 /* =========================================================
+   FILTER BANNERS BY CHARACTER
+========================================================= */
+
+function getVisibleBannerHistory() {
+
+    const searchInput =
+        document.getElementById("characterSearch");
+
+    const query =
+        String(searchInput ? searchInput.value : "")
+            .trim()
+            .toLowerCase();
+
+    if (!query) {
+        return filteredBannerHistory;
+    }
+
+    // Match card names, character names, or house names to decide
+    // which banner dates appear. Keep every card on each matching banner.
+    return filteredBannerHistory.filter(banner =>
+        (banner.cards || []).some(card => {
+            const cardName =
+                String(card.name || "").toLowerCase();
+
+            const characterName =
+                String(card.character?.name || "").toLowerCase();
+
+            const houseName =
+                String(card.character?.house || "").toLowerCase();
+
+            return (
+                cardName.includes(query) ||
+                characterName.includes(query) ||
+                houseName.includes(query)
+            );
+        })
+    );
+
+}
+
+
+/* =========================================================
    RENDER BANNERS
 ========================================================= */
 
@@ -1885,7 +1987,7 @@ function renderBannerHistory() {
 
 
     const banners =
-        filteredBannerHistory;
+        getVisibleBannerHistory();
 
 
     if (!banners.length) {
@@ -1896,7 +1998,11 @@ function renderBannerHistory() {
 
                 ${
                     bannerHistory.length
-                        ? "No banners match the selected date range."
+                        ? (
+                            document.getElementById("characterSearch").value.trim()
+                                ? "No banners match that character or house within the selected date range."
+                                : "No banners match the selected date range."
+                        )
                         : "No banners were found in the card rerun data."
                 }
 
@@ -2029,31 +2135,33 @@ function renderBannerHistory() {
 function updateBannerInfo() {
 
     const info =
-        document.getElementById(
-            "bannerInfo"
-        );
+        document.getElementById("bannerInfo");
 
+    const visibleBanners =
+        getVisibleBannerHistory();
 
     const totalCards =
-        filteredBannerHistory.reduce(
-            (
-                total,
-                banner
-            ) =>
-                total +
-                banner.cards.length,
+        visibleBanners.reduce(
+            (total, banner) =>
+                total + banner.cards.length,
             0
         );
 
+    const hasCharacterSearch =
+        Boolean(
+            document.getElementById("characterSearch").value.trim()
+        );
 
     if (
         bannerHistory.length &&
-        filteredBannerHistory.length !==
-            bannerHistory.length
+        (
+            visibleBanners.length !== bannerHistory.length ||
+            hasCharacterSearch
+        )
     ) {
 
         info.textContent =
-            `${filteredBannerHistory.length} of ${bannerHistory.length} banners shown • ${totalCards} banner card appearances`;
+            `${visibleBanners.length} of ${bannerHistory.length} banners shown • ${totalCards} cards across those banners`;
 
     } else {
 
@@ -2560,6 +2668,13 @@ document.getElementById(
 ).addEventListener(
     "click",
     clearDateFilter
+);
+
+document.getElementById(
+    "characterSearch"
+).addEventListener(
+    "input",
+    renderBannerHistory
 );
 
 
