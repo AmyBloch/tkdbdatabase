@@ -716,6 +716,35 @@ input{
 }
 
 
+/* Character history search */
+.character-history-search-wrap{
+    display:flex;
+    justify-content:center;
+    width:100%;
+    margin:0 auto 20px;
+}
+
+.character-history-search{
+    width:min(100%, 420px);
+    padding:11px 14px;
+    border:1px solid rgba(133,91,160,.35);
+    border-radius:7px;
+    background:rgba(20,13,28,.88);
+    color:#eee8f7;
+    font-size:13px;
+    outline:none;
+    transition:border-color .2s, box-shadow .2s;
+}
+
+.character-history-search::placeholder{
+    color:#81748b;
+}
+
+.character-history-search:focus{
+    border-color:rgba(190,143,230,.7);
+    box-shadow:0 0 12px rgba(130,70,180,.15);
+}
+
 .character-history-grid{
 
     display:grid;
@@ -2106,6 +2135,18 @@ td{
     </p>
 
 
+    <div class="character-history-search-wrap">
+        <input
+            type="search"
+            id="characterHistorySearch"
+            class="character-history-search"
+            placeholder="Search by character name or house..."
+            aria-label="Filter character rerun history by character name or house"
+            autocomplete="off"
+        >
+    </div>
+
+
     <div
         id="characterHistory"
         class="character-history-grid"
@@ -2359,6 +2400,11 @@ const THEMES = [
     {
         code:"F",
         name:"Festival"
+    },
+
+    {
+        code:"X",
+        name:"Xmas"
     }
 
 ];
@@ -3546,11 +3592,35 @@ function renderCharacterHistory(){
         );
 
 
-    const html =
-        CHARACTERS
+    const searchInput =
+        document.getElementById("characterHistorySearch");
 
-        .map(
-            character => {
+    const query =
+        String(searchInput ? searchInput.value : "")
+            .trim()
+            .toLowerCase();
+
+    // Prefer character-name matches. If none match, treat the
+    // search as a house name and show every character in that house.
+    const nameMatches = query
+        ? CHARACTERS.filter(character =>
+            character.name.toLowerCase().includes(query) ||
+            character.key.toLowerCase().includes(query)
+        )
+        : [];
+
+    const filteredCharacters = !query
+        ? CHARACTERS
+        : nameMatches.length
+            ? nameMatches
+            : CHARACTERS.filter(character =>
+                character.house.toLowerCase().includes(query)
+            );
+
+    const html =
+        filteredCharacters.length
+            ? filteredCharacters.map(
+                character => {
 
                 const history =
                     characterHistories[
@@ -3838,7 +3908,8 @@ function renderCharacterHistory(){
 
             }
         )
-        .join("");
+        .join("")
+        : `<div class="empty-panel">No characters or houses found.</div>`;
 
 
     container.innerHTML =
@@ -5165,6 +5236,14 @@ async function loadRerunDatabase(){
 
     }
 
+}
+
+
+const characterHistorySearch =
+    document.getElementById("characterHistorySearch");
+
+if(characterHistorySearch){
+    characterHistorySearch.addEventListener("input", renderCharacterHistory);
 }
 
 
